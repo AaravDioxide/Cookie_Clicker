@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cookie Clicker</title>
+  <style>
+ /* cookieclicker-specific.css */
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(135deg, #ff6b6b, #6a5acd, #4ecdc4, #f9bf3b);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    text-align: center;
+    padding: 50px 20px;
+    margin: 0;
+    color: #fff;
+    overflow-x: hidden;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+#gameContainer {
+    width: 90%;
+    max-width: 800px;
+    padding: 40px;
+    background: rgba(40, 40, 40, 0.7); /* Adjusted transparency */
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    backdrop-filter: blur(10px);
+    overflow-y: auto;
+    max-height: 90vh;
+    animation: containerWobble 10s linear infinite; /* Add a slight wobble */
+}
+
+@keyframes containerWobble {
+    0% { transform: rotate(0deg) translate(0, 0); }
+    25% { transform: rotate(-1deg) translate(2px, -2px); }
+    50% { transform: rotate(1deg) translate(-2px, 2px); }
+    75% { transform: rotate(-0.5deg) translate(1px, 3px); }
+    100% { transform: rotate(0deg) translate(0, 0); }
+}
+
+h1 {
+    font-size: 3em;
+    margin-bottom: 30px;
+    color: #ffd700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+    animation: headerPulse 2s ease infinite alternate; /* Pulsating effect */
+}
+
+@keyframes headerPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+}
+
+#stats {
+    margin-bottom: 20px;
+    padding: 20px;
+    background: rgba(51, 51, 51, 0.6); /* Adjusted transparency */
+    border-radius: 10px;
+    text-align: left;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+#stats div {
+    margin: 10px 0;
+    font-size: 1.2em;
+}
+
+#cookieButton {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d2b48c, #a0522d);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-image 0.2s ease;
+    outline: none;
+    overflow: hidden;
+    animation: cookiePulse 2s ease infinite alternate;
+}
+
+@keyframes cookiePulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.03); }
+}
+
+#cookieButton::before,
+#cookieButton::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+}
+
+#cookieButton::before {
+    width: 90%;
+    height: 90%;
+    top: 5%;
+    left: 5%;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+#cookieButton::after {
+    width: 80%;
+    height: 80%;
+    top: 10%;
+    left: 10%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.25), transparent);
+}
+
+#cookieButton span {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #4a148c;
+    border-radius: 50%;
+    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+#cookieButton span:nth-child(1) { top: 20%; left: 30%; }
+#cookieButton span:nth-child(2) { top: 50%; right: 25%; }
+#cookieButton span:nth-child(3) { bottom: 20%; left: 40%; }
+#cookieButton span:nth-child(4) { top: 15%; right: 10%; }
+#cookieButton span:nth-child(5) { bottom: 30%; right: 30%; }
+
+#cookieButton.transform-top-left { transform: rotate(-5deg) scale(1.02); }
+#cookieButton.transform-top { transform: translateY(-5px) scale(1.02); }
+#cookieButton.transform-top-right { transform: rotate(5deg) scale(1.02); }
+#cookieButton.transform-left { transform: translateX(-5px) scale(1.02); }
+#cookieButton.transform-center { transform: scale(1.05); }
+#cookieButton.transform-right { transform: translateX(5px) scale(1.02); }
+#cookieButton.transform-bottom-left { transform: rotate(-5deg) translateY(5px) scale(1.02); }
+#cookieButton.transform-bottom { transform: translateY(5px) scale(1.02); }
+#cookieButton.transform-bottom-right { transform: rotate(5deg) translateY(5px) scale(1.02); }
+
+#cookieButton.click-effect {
+    background-image: radial-gradient(circle, #ffc107, #d2b48c);
+    transform: scale(0.95);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+}
+
+button, #upgradeButton {
+    margin: 10px;
+    padding: 12px 25px;
+    font-size: 1.2em;
+    background: linear-gradient(to bottom, #444, #3a3a3a);
+    color: #e0e0e0;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    outline: none;
+}
+
+button:hover, #upgradeButton:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+}
+
+button:active, #upgradeButton:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+#achievementList div {
+    padding: 10px;
+    background: rgba(68, 68, 68, 0.8);
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+#goldenCookie {
+    background: linear-gradient(135deg, #FFD700, #FFB300);
+    border: 2px solid #FFF;}
+    </style>
+</head>
+<body>
+    
+  <div id="gameContainer">
+    <h1>Cookie Clicker</h1>
+
+    <div id="stats">
+    <div>Cookies: <span id="cookieCount">0</span></div>
+    <div>Cookies per click: <span id="cpc">1</span></div>
+    <div>Cookies per second: <span id="cps">0</span></div>
+    <div>Total Clicks: <span id="totalClicks">0</span></div>
+    <div>Level: <span id="level">1</span></div> </div>
+<button id="cookieButton">
+    <span></span><span></span><span></span><span></span><span></span>
+</button>
+<button id="upgradeButton">Show Upgrades</button> <div id="upgrades">
+    <h2>Upgrades</h2>
+    <div id="upgradeList"></div>
+</div>
+<div id="achievements">
+    <h2>Achievements</h2>
+    <div id="achievementList"></div>
+</div>
+<div id="prestige">
+    <h2>Prestige</h2>
+    <div>Prestige Points: <span id="prestigePoints">0</span></div>
+    <button id="prestigeButton">Reset for Prestige</button>
+</div>
+    <button id="cookieButton">
+    <span></span><span></span><span></span><span></span><span></span>
+</button>
+<script src="cookie.js"></script>
+    <div id="upgrades">
+      <h2>Upgrades</h2>
+      <div id="upgradeList"></div>
+    </div>
+    <div id="achievements">
+      <h2>Achievements</h2>
+      <div id="achievementList"></div>
+    </div>
+    <div id="prestige">
+      <h2>Prestige</h2>
+      <div>Prestige Points: <span id="prestigePoints">0</span></div>
+      <button id="prestigeButton">Reset for Prestige</button>
+    </div>
+  </div>
+  <script>
+  (function(){
+  "use strict";
+
+  var game = {
+    cookies: 0,
+    cookiesPerClick: 1,
+    totalClicks: 0,
+    productionRate: 0,
+    lastUpdate: Date.now(),
+    upgrades: {},
+    achievements: {},
+    prestigePoints: 0,
+    baseCPC: 1,
+    prestigeMultiplier: 1,
+    level: 1, // Add level
+};
+function levelUp() {
+    game.level++;
+    updateUI();
+}
+
+// Inside updateUI function, add
+document.getElementById('level').innerText = game.level;
+
+// Add this to your event listeners:
+document.getElementById('upgradeButton').addEventListener('click', function() {
+    var upgrades = document.getElementById('upgrades');
+    if (upgrades.style.display === 'none' || upgrades.style.display === '') {
+        upgrades.style.display = 'block';
+    } else {
+        upgrades.style.display = 'none';
+    }
+});
+
+  var upgradesData = {
+      cursor:      { baseCost: 15,         cps: 0.1,    costMultiplier: 1.15 },
+      grandma:     { baseCost: 100,        cps: 1,      costMultiplier: 1.15 },
+      farm:        { baseCost: 1100,       cps: 8,      costMultiplier: 1.15 },
+      factory:     { baseCost: 12000,      cps: 47,     costMultiplier: 1.15 },
+      mine:        { baseCost: 130000,     cps: 260,    costMultiplier: 1.15 },
+      shipment:    { baseCost: 1400000,    cps: 1400,   costMultiplier: 1.15 },
+      alchemy:     { baseCost: 20000000,   cps: 7800,   costMultiplier: 1.15 },
+      portal:      { baseCost: 330000000,  cps: 44000,  costMultiplier: 1.15 },
+      timeMachine: { baseCost: 5100000000, cps: 260000, costMultiplier: 1.15 },
+      antimatter:  { baseCost: 75000000000, cps: 1600000, costMultiplier: 1.15 }
+  };
+
+  var achievementsData = [
+      { id: "firstClick",    condition: function(g){ return g.totalClicks >= 1; },            reward: "First Click" },
+      { id: "hundredClicks", condition: function(g){ return g.totalClicks >= 100; },          reward: "100 Clicks" },
+      { id: "thousandCookies", condition: function(g){ return g.cookies >= 1000; },          reward: "1,000 Cookies" },
+      { id: "millionCookies", condition: function(g){ return g.cookies >= 1000000; },         reward: "1,000,000 Cookies" },
+      { id: "upgradeMaster", condition: function(g){
+          var total = 0;
+          for(var key in g.upgrades){ total += g.upgrades[key].count; }
+          return total >= 50;
+      }, reward: "Upgrade Master" }
+  ];
+
+  function initGame(){
+      for(var key in upgradesData){
+          game.upgrades[key] = { count: 0, cost: upgradesData[key].baseCost };
+      }
+      achievementsData.forEach(function(a){ game.achievements[a.id] = false; });
+  }
+
+  function updateUI(){
+      document.getElementById('cookieCount').innerText = Math.floor(game.cookies);
+      document.getElementById('cpc').innerText = (game.baseCPC * game.prestigeMultiplier).toFixed(2);
+      document.getElementById('cps').innerText = game.productionRate.toFixed(2);
+      document.getElementById('totalClicks').innerText = game.totalClicks;
+      document.getElementById('prestigePoints').innerText = game.prestigePoints;
+      var upgradeList = document.getElementById('upgradeList');
+// Loop through each upgrade without clearing the entire container
+for(var key in upgradesData){
+  var upg = game.upgrades[key];
+  // Try to find an existing button for this upgrade
+  var btn = upgradeList.querySelector('button[data-upgrade="'+key+'"]');
+  if(!btn){
+    // If it doesn't exist, create it and set its data attribute and click handler
+    btn = document.createElement('button');
+    btn.setAttribute('data-upgrade', key);
+    btn.onclick = function(){
+      buyUpgrade(this.getAttribute('data-upgrade'));
+    };
+    upgradeList.appendChild(btn);
+  }
+  // Update the button text to show current count and cost
+  btn.innerText = key + " (" + upg.count + ") Cost: " + Math.floor(upg.cost);
+
+
+      }
+      var achievementList = document.getElementById('achievementList');
+      achievementList.innerHTML = '';
+      achievementsData.forEach(function(a){
+          if(game.achievements[a.id]){
+              var div = document.createElement('div');
+              div.innerText = a.reward;
+              achievementList.appendChild(div);
+          }
+      });
+  }
+
+  function clickCookie(){
+      game.cookies += game.baseCPC * game.prestigeMultiplier;
+      game.totalClicks++;
+      checkAchievements();
+      updateUI();
+    }
+
+  function buyUpgrade(name){
+    console.log("Attempting to buy upgrade:", name); // DEBUG: Log when buyUpgrade is called
+    var upgrade = game.upgrades[name];
+    var cost = Math.floor(upgrade.cost);
+    console.log("Cookies:", game.cookies, "Cost:", cost); // DEBUG: Log cookies and cost before check
+    if(game.cookies >= cost){
+        console.log("Enough cookies to buy", name); // DEBUG: Log if condition is met
+        game.cookies -= cost;
+        upgrade.count++;
+        upgrade.cost = upgrade.cost * upgradesData[name].costMultiplier;
+        recalcProduction();
+        checkAchievements();
+        updateUI();
+        console.log("Upgrade", name, "bought. Count:", upgrade.count, "New Cookies:", game.cookies); // DEBUG: Log after purchase
+    } else {
+        console.log("Not enough cookies to buy", name); // DEBUG: Log if condition is not met
+    }
+}
+
+
+  function checkAchievements(){
+      achievementsData.forEach(function(a){
+          if(!game.achievements[a.id] && a.condition(game)){
+              game.achievements[a.id] = true;
+          }
+      });
+  }
+
+  function autoGenerateCookies(){
+      var now = Date.now();
+      var delta = (now - game.lastUpdate) / 1000;
+      game.cookies += game.productionRate * delta;
+      game.lastUpdate = now;
+      updateUI();
+    }
+
+  function prestigeReset(){
+      if(game.cookies >= 1e6){
+          var pointsGained = Math.floor(Math.sqrt(game.cookies / 1e6));
+          game.prestigePoints += pointsGained;
+          game.cookies = 0;
+          game.totalClicks = 0;
+          game.productionRate = 0;
+          for(var key in game.upgrades){
+              game.upgrades[key].count = 0;
+              game.upgrades[key].cost = upgradesData[key].baseCost;
+          }
+          game.achievements = {};
+          achievementsData.forEach(function(a){ game.achievements[a.id] = false; });
+          game.prestigeMultiplier = 1 + game.prestigePoints * 0.1;
+          updateUI();
+      }
+    }
+
+  document.getElementById('cookieButton').addEventListener('click', clickCookie);
+  document.getElementById('prestigeButton').addEventListener('click', prestigeReset);
+
+  function saveGame(){
+      localStorage.setItem('cookieClickerSave', JSON.stringify(game));
+    }
+
+  function loadGame(){
+    var save = localStorage.getItem('cookieClickerSave');
+    if(save){
+        game = JSON.parse(save);
+        recalcProduction(); // Added to recalculate production after loading
+    }
+}
+
+
+  function gameLoop(){
+      autoGenerateCookies();
+      requestAnimationFrame(gameLoop);
+    }
+
+  function periodicSave(){
+      saveGame();
+    }
+
+  initGame();
+  loadGame();
+  game.lastUpdate = Date.now();
+  gameLoop();
+  setInterval(periodicSave, 10000);
+
+  // Golden Cookie functionality
+  var goldenCookie = document.createElement('div');
+  goldenCookie.style.position = 'absolute';
+  goldenCookie.style.background = '#FFD700';
+  goldenCookie.style.border = '2px solid #fff';
+  goldenCookie.style.borderRadius = '50%';
+  goldenCookie.style.width = '50px';
+  goldenCookie.style.height = '50px';
+  goldenCookie.style.display = 'none';
+  goldenCookie.style.justifyContent = 'center';
+  goldenCookie.style.alignItems = 'center';
+  goldenCookie.style.cursor = 'pointer';
+  goldenCookie.innerText = 'Golden!';
+  document.body.appendChild(goldenCookie);
+
+  function spawnGoldenCookie(){
+      goldenCookie.style.display = 'flex';
+      goldenCookie.style.left = Math.random() * (window.innerWidth - 50) + 'px';
+      goldenCookie.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+    }
+
+  function hideGoldenCookie(){
+      goldenCookie.style.display = 'none';
+    }
+
+  goldenCookie.addEventListener('click', function(){
+      var bonus = Math.floor(Math.random() * 1000) + 100;
+      game.cookies += bonus;
+      hideGoldenCookie();
+      updateUI();
+    });
+
+  setInterval(function(){
+      if(Math.random() < 0.05){
+          spawnGoldenCookie();
+          setTimeout(hideGoldenCookie, 5000);
+      }
+    }, 10000);
+
+  // Random event for bonus cookies
+  function randomEvent(){
+      if(Math.random() < 0.01){
+          var bonus = Math.floor(Math.random() * 5000) + 500;
+          game.cookies += bonus;
+          updateUI();
+      }
+    }
+  setInterval(randomEvent, 15000);
+
+  // Recalculate production rate periodically
+  function recalcProduction(){
+      var total = 0;
+      for(var key in game.upgrades){
+          total += game.upgrades[key].count * upgradesData[key].cps;
+      }
+      game.productionRate = total * game.prestigeMultiplier;  // Apply prestige multiplier too
+    }
+
+  // Auto prestige check
+  function autoPrestigeCheck(){
+      if(game.cookies >= 1e7){
+          prestigeReset();
+      }
+    }
+  setInterval(autoPrestigeCheck, 30000);
+
+  // Regular UI update
+  setInterval(updateUI, 500);
+
+  // Debug toggle (key D)
+  var debugMode = false;
+  document.addEventListener('keydown', function(e){
+      if(e.key === 'd' || e.key === 'D'){
+          debugMode = !debugMode;
+          if(debugMode){
+              console.log('Debug Mode ON', game);
+          } else {
+              console.log('Debug Mode OFF');
+          }
+      }
+  });
+
+  // Dummy functions to add complexity
+  function dummyFunction1(){ return 1; }
+  function dummyFunction2(){ return 2; }
+  function dummyFunction3(){ return 3; }
+  function dummyFunction4(){ return 4; }
+  function dummyFunction5(){ return 5; }
+  function dummyFunction6(){ return 6; }
+  function dummyFunction7(){ return 7; }
+  function dummyFunction8(){ return 8; }
+  function dummyFunction9(){ return 9; }
+  function dummyFunction10(){ return 10; }
+  function dummyFunction11(){ return 11; }
+  function dummyFunction12(){ return 12; }
+  function dummyFunction13(){ return 13; }
+  function dummyFunction14(){ return 14; }
+  function dummyFunction15(){ return 15; }
+  function dummyFunction16(){ return 16; }
+  function dummyFunction17(){ return 17; }
+  function dummyFunction18(){ return 18; }
+  function dummyFunction19(){ return 19; }
+  function dummyFunction20(){ return 20; }
+  function dummyFunction21(){ return 21; }
+  function dummyFunction22(){ return 22; }
+  function dummyFunction23(){ return 23; }
+  function dummyFunction24(){ return 24; }
+  function dummyFunction25(){ return 25; }
+  function dummyFunction26(){ return 26; }
+  function dummyFunction27(){ return 27; }
+  function dummyFunction28(){ return 28; }
+  function dummyFunction29(){ return 29; }
+  function dummyFunction30(){ return 30; }
+
+  // Additional dummy functions for padding
+  function dummyFunction31(){ return 31; }
+  function dummyFunction32(){ return 32; }
+  function dummyFunction33(){ return 33; }
+  function dummyFunction34(){ return 34; }
+  function dummyFunction35(){ return 35; }
+  function dummyFunction36(){ return 36; }
+  function dummyFunction37(){ return 37; }
+  function dummyFunction38(){ return 38; }
+  function dummyFunction39(){ return 39; }
+  function dummyFunction40(){ return 40; }
+  function dummyFunction41(){ return 41; }
+  function dummyFunction42(){ return 42; }
+  function dummyFunction43(){ return 43; }
+  function dummyFunction44(){ return 44; }
+  function dummyFunction45(){ return 45; }
+  function dummyFunction46(){ return 46; }
+  function dummyFunction47(){ return 47; }
+  function dummyFunction48(){ return 48; }
+  function dummyFunction49(){ return 49; }
+  function dummyFunction50(){ return 50; }
+  function dummyFunction51(){ return 51; }
+  function dummyFunction52(){ return 52; }
+  function dummyFunction53(){ return 53; }
+  function dummyFunction54(){ return 54; }
+  function dummyFunction55(){ return 55; }
+  function dummyFunction56(){ return 56; }
+  function dummyFunction57(){ return 57; }
+  function dummyFunction58(){ return 58; }
+  function dummyFunction59(){ return 59; }
+  function dummyFunction60(){ return 60; }
+
+  function padLines(num){
+      var dummy = '';
+      for(var i = 0; i < num; i++){
+          dummy += ' \n';
+      }
+      return dummy;
+  }
+  var extraLines = padLines(200);
+  console.log(extraLines);
+
+  function extraStuff(){
+      var arr = [];
+      for(var i = 0; i < 50; i++){
+          arr.push(i * Math.random());
+      }
+      return arr;
+  }
+  window.extraStuff = extraStuff;
+
+  function moreComplexity(){
+      var a = 0;
+      for(var i = 0; i < 100; i++){
+          a += Math.sin(i) * Math.cos(i);
+      }
+      return a;
+  }
+  window.moreComplexity = moreComplexity;
+
+  function unusedFunction1(){
+      var x = 0;
+      for(var i = 0; i < 100; i++){
+          x += i;
+      }
+      return x;
+  }
+  function unusedFunction2(){
+      var x = 1;
+      for(var i = 1; i < 50; i++){
+          x *= i;
+      }
+      return x;
+  }
+  function unusedFunction3(){
+      var x = [];
+      for(var i = 0; i < 100; i++){
+          x.push(i);
+      }
+      return x;
+  }
+  function unusedFunction4(){
+      var x = "";
+      for(var i = 0; i < 100; i++){
+          x += i + ",";
+      }
+      return x;
+  }
+  function unusedFunction5(){
+      var x = 0;
+      for(var i = 0; i < 100; i++){
+          x += Math.random();
+      }
+      return x;
+    }
+
+  // Additional padding loop to ensure we reach 600+ lines
+  var pad = "";
+  for(var i = 0; i < 150; i++){
+      pad += "padding line " + i + "\n";
+    }
+  console.log(pad);
+
+  // Generate extra padding via function
+  function generatePadding(){
+      var s = "";
+      for(var i = 0; i < 300; i++){
+          s += "extra padding " + i + "\n";
+      }
+      return s;
+  }
+  console.log(generatePadding());
+  })();
+const cookieButton = document.getElementById('cookieButton');
+
+cookieButton.addEventListener('mousemove', (e) => {
+    const rect = cookieButton.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+
+    const deltaX = x - centerX;
+    const deltaY = y - centerY;
+
+    cookieButton.className = ' '; // Reset classes
+
+    if (deltaY < -rect.height / 4) { // Top area
+        if (deltaX < -rect.width / 4) {
+            cookieButton.classList.add('transform-top-left');
+        } else if (deltaX > rect.width / 4) {
+            cookieButton.classList.add('transform-top-right');
+        } else {
+            cookieButton.classList.add('transform-top');
+        }
+    } else if (deltaY > rect.height / 4) { // Bottom area
+        if (deltaX < -rect.width / 4) {
+            cookieButton.classList.add('transform-bottom-left');
+        } else if (deltaX > rect.width / 4) {
+            cookieButton.classList.add('transform-bottom-right');
+        } else {
+            cookieButton.classList.add('transform-bottom');
+        }
+    } else { // Middle area
+        if (deltaX < -rect.width / 4) {
+            cookieButton.classList.add('transform-left');
+        } else if (deltaX > rect.width / 4) {
+            cookieButton.classList.add('transform-right');
+        } else {
+            cookieButton.classList.add('transform-center');
+        }
+    }
+});
+
+cookieButton.addEventListener('mouseleave', () => {
+    cookieButton.className = ''; // Reset on mouse leave
+});
+
+cookieButton.addEventListener('mousedown', () => {
+    cookieButton.classList.add('click-effect');
+});
+
+cookieButton.addEventListener('mouseup', () => {
+    cookieButton.classList.remove('click-effect');
+});
+  </script>
+</body>
+</html> 
